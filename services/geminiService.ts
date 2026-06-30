@@ -1,12 +1,18 @@
-
-import { GoogleGenAI, Type } from "@google/genai";
+import { GoogleGenAI, Type } from '@google/genai';
 import type { Hadith } from '../types';
 
-if (!process.env.API_KEY) {
-  throw new Error("API_KEY environment variable not set");
+// Vite exposes VITE_* env vars via import.meta.env (inlined at build time)
+const API_KEY = import.meta.env.VITE_GEMINI_API_KEY as string | undefined;
+
+if (!API_KEY) {
+  throw new Error(
+    'VITE_GEMINI_API_KEY is not set. Create a .env file (see .env.example) ' +
+    'with your Gemini API key. In production, restrict the key to your ' +
+    'domain via Google Cloud Console.'
+  );
 }
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+const ai = new GoogleGenAI({ apiKey: API_KEY });
 
 const hadithSchema = {
   type: Type.OBJECT,
@@ -38,23 +44,23 @@ const hadithSchema = {
 export const fetchDailyHadith = async (): Promise<Hadith> => {
   try {
     const prompt = `You are an Islamic scholar providing a daily reminder. Please provide one authentic (sahih) Hadith. Include the original Arabic, the English translation, the narrator, the source (e.g., Sahih al-Bukhari, Hadith 1), and a short, insightful explanation of its meaning and how it can be applied in modern daily life. The explanation should be encouraging and easy to understand. Please provide the output strictly in JSON format based on the provided schema. Do not include any introductory text or markdown formatting outside of the JSON object.`;
-    
+
     const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: prompt,
-        config: {
-            responseMimeType: "application/json",
-            responseSchema: hadithSchema,
-            temperature: 0.8
-        },
+      model: 'gemini-2.5-flash',
+      contents: prompt,
+      config: {
+        responseMimeType: 'application/json',
+        responseSchema: hadithSchema,
+        temperature: 0.8,
+      },
     });
 
     const jsonText = response.text.trim();
     const hadithData: Hadith = JSON.parse(jsonText);
-    
+
     return hadithData;
   } catch (error) {
-    console.error("Error fetching Hadith from Gemini API:", error);
-    throw new Error("Failed to fetch a new Hadith. Please check your connection or API key.");
+    console.error('Error fetching Hadith from Gemini API:', error);
+    throw new Error('Failed to fetch a new Hadith. Please check your connection or API key.');
   }
 };
