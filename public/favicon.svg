@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Daily Hadith">
+  <rect width="64" height="64" rx="14" fill="#0f766e"/>
+  <path d="M32 14c-6 0-10 3-10 3s2 3 2 12-2 18-2 18 4 3 10 3 10-3 10-3-2-9-2-18 2-12 2-12-4-3-10-3z" fill="#f8fafc" opacity=".92"/>
+  <path d="M32 20v24" stroke="#0f766e" stroke-width="2" stroke-linecap="round"/>
+  <path d="M25 26h14M25 32h14M25 38h14" stroke="#0f766e" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+</svg>
